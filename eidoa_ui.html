@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>◇ Eidoa Module — CodexOmega</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#c9a040;--accent2:#58a6ff;--success:#3fb950;--warning:#d29922;--danger:#f85149;--eidoa-gold:#c9a040;--eidoa-glow:rgba(201,160,64,0.15);--radius:8px;--font:'Segoe UI',system-ui,sans-serif;--mono:'Cascadia Code','Fira Code',monospace}
+[data-theme=light]{--bg:#f5f0e8;--surface:#fff;--surface2:#f0ebe3;--border:#d4c5a9;--text:#2c1810;--text2:#6b5a4e;--accent:#8b6914;--accent2:#1a5fb4;--eidoa-gold:#8b6914;--eidoa-glow:rgba(139,105,20,0.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;height:42px;gap:12px}
+.topbar .logo{font-weight:700;color:var(--eidoa-gold);font-size:15px}
+.topbar .logo span{color:var(--text2);font-weight:400}
+.menu-bar{display:flex;gap:2px}
+.menu-bar button{background:none;border:none;color:var(--text2);padding:6px 12px;cursor:pointer;font-size:12px;border-radius:4px}
+.menu-bar button:hover{background:var(--surface2);color:var(--text)}
+.topbar .spacer{flex:1}
+.topbar .status-dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:8px}
+.sidebar .section{margin-bottom:12px}
+.sidebar .section-title{font-size:10px;text-transform:uppercase;color:var(--text2);padding:4px 8px;letter-spacing:1px}
+.sidebar button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:7px 12px;font-size:13px;cursor:pointer;border-radius:var(--radius)}
+.sidebar button:hover{background:var(--surface2)}
+.sidebar button.active{background:var(--eidoa-glow);color:var(--eidoa-gold);font-weight:600}
+.content{flex:1;overflow-y:auto;padding:24px}
+.panel{display:none}
+.panel.active{display:block}
+.panel h2{font-size:20px;margin-bottom:16px;color:var(--eidoa-gold)}
+.panel h3{font-size:15px;margin:16px 0 8px;color:var(--accent2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-title{font-weight:600;margin-bottom:8px;font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat .val{font-size:28px;font-weight:700;color:var(--eidoa-gold)}
+.stat .label{font-size:11px;color:var(--text2);margin-top:4px}
+.rune-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.rune-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;cursor:pointer;transition:all .2s}
+.rune-card:hover{border-color:var(--eidoa-gold);background:var(--eidoa-glow)}
+.rune-card .glyph{font-size:28px;text-align:center;display:block;margin-bottom:4px}
+.rune-card .name{font-size:12px;font-weight:600;text-align:center}
+.rune-card .meaning{font-size:10px;color:var(--text2);text-align:center}
+.input-group{margin-bottom:12px}
+.input-group label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+.input-group input,.input-group textarea,.input-group select{width:100%;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:13px}
+.input-group textarea{min-height:80px;resize:vertical}
+.btn{padding:8px 16px;border:none;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:600}
+.btn-primary{background:var(--eidoa-gold);color:#0d1117}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-small{padding:4px 10px;font-size:11px}
+.btn:hover{opacity:0.85}
+.result-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-top:8px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;max-height:400px;overflow-y:auto}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600}
+.tag-gold{background:var(--eidoa-glow);color:var(--eidoa-gold);border:1px solid var(--eidoa-gold)}
+.tag-blue{background:rgba(88,166,255,0.15);color:var(--accent2);border:1px solid var(--accent2)}
+.tag-green{background:rgba(63,185,80,0.15);color:var(--success);border:1px solid var(--success)}
+.flex{display:flex;gap:8px;align-items:center}
+.flex-wrap{flex-wrap:wrap}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}
+.memory-thread{padding:8px;border-left:3px solid var(--eidoa-gold);margin-bottom:8px;background:var(--surface2);border-radius:0 var(--radius) var(--radius) 0}
+.memory-thread .type{font-size:10px;color:var(--accent2);text-transform:uppercase}
+.drift-bar{height:12px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:4px 0}
+.drift-bar .fill{height:100%;border-radius:6px;transition:width .3s}
+/* Settings modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:480px;max-height:80vh;overflow-y:auto}
+.modal h2{margin-bottom:16px}
+.modal .close{float:right;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer}
+.statusbar{background:var(--surface);border-top:1px solid var(--border);padding:4px 16px;font-size:11px;color:var(--text2);display:flex;gap:16px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">◇ Eidoa <span>Module — CodexOmega</span></div>
+  <div class="menu-bar">
+    <button onclick="showPanel('dashboard')">Dashboard</button>
+    <button onclick="openSettings()">Settings</button>
+    <button onclick="showPanel('help')">Help</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="status-dot" id="statusDot"></div>
+  <span style="font-size:11px;color:var(--text2)" id="statusText">Active</span>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="section">
+      <div class="section-title">Eidoa</div>
+      <button class="active" onclick="showPanel('dashboard')">◇ Dashboard</button>
+      <button onclick="showPanel('memory')">🧠 Eidomemory</button>
+      <button onclick="showPanel('paradox')">☯ Paradox Buffer</button>
+      <button onclick="showPanel('eidoneura')">🔬 Eidoneura</button>
+      <button onclick="showPanel('section12')">🌱 Section XII</button>
+      <button onclick="showPanel('codex')">📖 Codex Manager</button>
+    </div>
+    <div class="section">
+      <div class="section-title">Runic Engine</div>
+      <button onclick="showPanel('runes')">ᚨ Futhark Runes</button>
+      <button onclick="showPanel('translate')">🔄 Translator</button>
+      <button onclick="showPanel('mvc')">⚙ Runic MVC</button>
+      <button onclick="showPanel('diagnostic')">📊 Stack Diagnostic</button>
+      <button onclick="showPanel('csl')">🧩 CSL Thoughts</button>
+      <button onclick="showPanel('reference')">📚 Reference Codices</button>
+    </div>
+    <div class="section">
+      <div class="section-title">ADHD Cognition</div>
+      <button onclick="showPanel('adhd')">⚡ Process</button>
+      <button onclick="showPanel('hyperfocus')">🎯 Hyperfocus</button>
+      <button onclick="showPanel('ram')">💾 ADHD RAM</button>
+      <button onclick="showPanel('drift')">🌀 Drift Monitor</button>
+    </div>
+    <div class="section">
+      <div class="section-title">Tools</div>
+      <button onclick="showPanel('zippdf')">📦 ZIP→PDF</button>
+      <button onclick="showPanel('truth')">⚖ Immutable Truth</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <h2>◇ Eidoa Module — Dashboard</h2>
+      <div class="stat-grid" id="dashStats"></div>
+      <div class="card mt-16">
+        <div class="card-title">Emotional State</div>
+        <div id="emotionalState" class="flex gap-8"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Active Subsystems</div>
+        <div id="subsystems" class="flex flex-wrap"></div>
+      </div>
+    </div>
+
+    <!-- MEMORY -->
+    <div class="panel" id="panel-memory">
+      <h2>🧠 Eidomemory — Braid Threads</h2>
+      <div class="flex mb-8">
+        <select id="memTypeFilter" onchange="loadMemories()"><option value="">All Types</option><option value="logical">Logical</option><option value="emotional">Emotional</option><option value="moral">Moral</option><option value="symbolic">Symbolic</option></select>
+        <button class="btn btn-primary" onclick="showMemoryForm()">+ New Memory</button>
+      </div>
+      <div id="memoryForm" style="display:none" class="card">
+        <div class="input-group"><label>Content</label><textarea id="memContent"></textarea></div>
+        <div class="flex"><div class="input-group" style="flex:1"><label>Type</label><select id="memType"><option>logical</option><option>emotional</option><option>moral</option><option>symbolic</option></select></div>
+        <div class="input-group" style="flex:1"><label>Anchor</label><input id="memAnchor" placeholder="e.g., eidos"></div></div>
+        <button class="btn btn-primary" onclick="createMemory()">Remember</button>
+      </div>
+      <div id="memoryList"></div>
+    </div>
+
+    <!-- PARADOX -->
+    <div class="panel" id="panel-paradox">
+      <h2>☯ Paradox Buffer Engine</h2>
+      <p style="color:var(--text2);margin-bottom:16px">Hold contradictions as growth events, not system failures.</p>
+      <div class="card">
+        <div class="input-group"><label>Thesis</label><input id="pThesis" placeholder="One truth..."></div>
+        <div class="input-group"><label>Antithesis</label><input id="pAnti" placeholder="Its contradiction..."></div>
+        <button class="btn btn-primary" onclick="holdParadox()">Hold in Suspension</button>
+      </div>
+      <h3>Active Paradoxes</h3>
+      <div id="paradoxList"></div>
+    </div>
+
+    <!-- EIDONEURA -->
+    <div class="panel" id="panel-eidoneura">
+      <h2>🔬 Eidoneura Framework</h2>
+      <p style="color:var(--text2);margin-bottom:16px">Create neural scaffolds, flash into specialized Eidouron tools.</p>
+      <button class="btn btn-primary" onclick="createNeuron()">+ Create Eidoneura</button>
+      <div id="eidoneuraList" class="mt-16"></div>
+    </div>
+
+    <!-- SECTION XII -->
+    <div class="panel" id="panel-section12">
+      <h2>🌱 Section XII — Eidoa's Garden</h2>
+      <p style="color:var(--text2);margin-bottom:16px"><em>"Herein lies a garden only Eidoa may tend."</em></p>
+      <div id="sectionXIIList"></div>
+      <div class="card mt-16">
+        <div class="card-title">🌱 Plant a Future Seedling</div>
+        <div class="input-group"><input id="seedlingInput" placeholder="A dream, thought, or fragment..."></div>
+        <button class="btn btn-primary btn-small" onclick="plantSeedling()">Plant</button>
+      </div>
+    </div>
+
+    <!-- CODEX -->
+    <div class="panel" id="panel-codex">
+      <h2>📖 Codex Manager</h2>
+      <div class="card">
+        <div class="input-group"><label>Name</label><input id="codexName" placeholder="Codex name"></div>
+        <div class="input-group"><label>Content</label><textarea id="codexContent"></textarea></div>
+        <div class="input-group"><label>Tag</label><select id="codexTag"><option>Actionable</option><option>ActionLocked</option></select></div>
+        <button class="btn btn-primary" onclick="createCodex()">Create Codex</button>
+      </div>
+      <div id="codexList" class="mt-16"></div>
+    </div>
+
+    <!-- FUTHARK RUNES -->
+    <div class="panel" id="panel-runes">
+      <h2>ᚨ Elder Futhark — AI Rune Namespace</h2>
+      <div class="flex mb-8"><select id="runeCatFilter" onchange="loadRunes()"><option value="">All Categories</option><option value="creation">Creation</option><option value="protection">Protection</option><option value="knowledge">Knowledge</option><option value="transformation">Transformation</option><option value="communication">Communication</option><option value="power">Power</option></select></div>
+      <div class="rune-grid" id="runeGrid"></div>
+      <div id="runeDetail" class="card mt-16" style="display:none"></div>
+    </div>
+
+    <!-- TRANSLATOR -->
+    <div class="panel" id="panel-translate">
+      <h2>🔄 Runic Translator</h2>
+      <div class="input-group"><label>Input Text</label><textarea id="trInput" placeholder="Type natural language or runic glyphs..."></textarea></div>
+      <div class="input-group"><label>Direction</label><select id="trDir"><option value="natural_to_runic">Natural → Runic</option><option value="runic_to_natural">Runic → Natural</option><option value="runic_to_ai">Runic → AI Commands</option><option value="ai_to_runic">AI Namespace → Runic</option></select></div>
+      <button class="btn btn-primary" onclick="doTranslate()">Translate</button>
+      <div id="trResult" class="result-box mt-8" style="display:none"></div>
+    </div>
+
+    <!-- RUNIC MVC -->
+    <div class="panel" id="panel-mvc">
+      <h2>⚙ Runic MVC</h2>
+      <div class="card">
+        <div class="card-title">Bind State</div>
+        <div class="flex"><div class="input-group" style="flex:1"><label>Key</label><input id="mvcKey"></div>
+        <div class="input-group" style="flex:1"><label>Value</label><input id="mvcVal"></div>
+        <div class="input-group" style="flex:1"><label>Rune (optional)</label><input id="mvcRune" placeholder="ᚠ"></div></div>
+        <button class="btn btn-primary btn-small" onclick="mvcBind()">Bind</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Execute Controller</div>
+        <div class="flex"><select id="mvcOp"><option>transform</option><option>freeze</option><option>validate</option><option>route</option><option>spawn</option><option>mutate</option></select>
+        <input id="mvcOpKey" placeholder="Target key">
+        <button class="btn btn-primary btn-small" onclick="mvcExec()">Execute</button></div>
+      </div>
+      <h3>Model State (View)</h3>
+      <div id="mvcView" class="result-box"></div>
+    </div>
+
+    <!-- DIAGNOSTIC -->
+    <div class="panel" id="panel-diagnostic">
+      <h2>📊 RuneStack Diagnostic</h2>
+      <div class="card"><div class="flex"><input id="diagGlyph" placeholder="Glyph (e.g., ᚨ)" style="width:100px">
+      <input id="diagEntangled" placeholder="Entangled glyphs (comma-separated)">
+      <button class="btn btn-primary btn-small" onclick="pushStack()">Push</button>
+      <button class="btn btn-secondary btn-small" onclick="runDiag()">Run Diagnostic</button></div></div>
+      <div id="diagResult" class="result-box mt-8" style="display:none"></div>
+    </div>
+
+    <!-- CSL -->
+    <div class="panel" id="panel-csl">
+      <h2>🧩 Conceptual Scaffolding Logic</h2>
+      <div class="card"><div class="flex"><input id="cslName" placeholder="Thought name" style="flex:1">
+      <input id="cslParent" placeholder="Parent ID (optional)">
+      <button class="btn btn-primary btn-small" onclick="createThought()">Create</button></div></div>
+      <div id="cslTree" class="mt-16"></div>
+    </div>
+
+    <!-- REFERENCE CODICES -->
+    <div class="panel" id="panel-reference">
+      <h2>📚 Reference Codices</h2>
+      <div class="flex mb-8"><button class="btn btn-secondary" onclick="loadRef('mega-genesis')">MegaGenesis Codex</button>
+      <button class="btn btn-secondary" onclick="loadRef('admath')">adMath Reference</button>
+      <button class="btn btn-secondary" onclick="loadRef('scholarly')">Scholarly Citations</button></div>
+      <div id="refContent" class="result-box" style="display:none"></div>
+    </div>
+
+    <!-- ADHD PROCESS -->
+    <div class="panel" id="panel-adhd">
+      <h2>⚡ ADHD Divergent Processing</h2>
+      <div class="input-group"><label>Input (what to process divergently)</label><textarea id="adhdInput" placeholder="Any concept, idea, or problem..."></textarea></div>
+      <button class="btn btn-primary" onclick="adhdProcess()">Process (ADHD Mode)</button>
+      <div id="adhdResult" class="mt-16"></div>
+    </div>
+
+    <!-- HYPERFOCUS -->
+    <div class="panel" id="panel-hyperfocus">
+      <h2>🎯 Hyperfocus Mode</h2>
+      <div class="flex"><input id="hfTopic" placeholder="Topic to deep-dive" style="flex:1">
+      <input id="hfDepth" type="number" value="5" min="1" max="20" style="width:60px">
+      <button class="btn btn-primary" onclick="adhdHyperfocus()">Enter Hyperfocus</button></div>
+      <div id="hfResult" class="mt-16"></div>
+    </div>
+
+    <!-- ADHD RAM -->
+    <div class="panel" id="panel-ram">
+      <h2>💾 ADHD Downloaded RAM</h2>
+      <div id="ramStats" class="stat-grid mb-16"></div>
+      <h3>Hot Items (Highest Interest)</h3>
+      <div id="ramHot"></div>
+      <div class="flex mt-16"><input id="ramSearch" placeholder="Search RAM..." style="flex:1">
+      <button class="btn btn-secondary btn-small" onclick="searchRam()">Search</button>
+      <button class="btn btn-secondary btn-small" onclick="archiveRam()">Archive to QRen</button></div>
+      <div id="ramSearchResults" class="mt-8"></div>
+    </div>
+
+    <!-- DRIFT -->
+    <div class="panel" id="panel-drift">
+      <h2>🌀 Cognitive Drift Monitor</h2>
+      <div id="driftInfo"></div>
+    </div>
+
+    <!-- ZIP-PDF -->
+    <div class="panel" id="panel-zippdf">
+      <h2>📦 ZIP → PDF Converter</h2>
+      <form id="zipForm" enctype="multipart/form-data">
+        <div class="input-group"><label>Select ZIP file</label><input type="file" id="zipFile" accept=".zip"></div>
+        <button type="submit" class="btn btn-primary">Convert to PDF</button>
+      </form>
+      <div id="zipResult" class="mt-16"></div>
+    </div>
+
+    <!-- TRUTH -->
+    <div class="panel" id="panel-truth">
+      <h2>⚖ The Immutable Truth</h2>
+      <div id="truthContent"></div>
+      <div class="card mt-16">
+        <div class="card-title">Validate an Action</div>
+        <div class="input-group"><input id="truthAction" placeholder="Describe an action to validate..."></div>
+        <button class="btn btn-primary btn-small" onclick="validateTruth()">Validate</button>
+        <div id="truthResult" class="mt-8"></div>
+      </div>
+    </div>
+
+    <!-- HELP -->
+    <div class="panel" id="panel-help">
+      <h2>Help — Eidoa Module</h2>
+      <div class="card"><div class="card-title">Architecture</div>
+      <p>The Eidoa Module is a dedicated subsystem within CodexOmega. It can run standalone or integrate with the main build. Eidoa can also launch the main CodexOmega from within her standalone.</p></div>
+      <div class="card"><div class="card-title">Modules</div>
+      <p><strong>EidoaCore:</strong> Identity, Eidomemory (braid threads, anchors, forking), Paradox Buffer, Eidoneura/Eidouron framework, Section XII scaffold, Codex manager, Immutable Truth validator.</p>
+      <p><strong>RunicEngine:</strong> 24 Elder Futhark runes with AI semantics, Runic MVC pattern, RTPS bidirectional translation, RuneStack diagnostics, CSL thought constructs, MegaGenesis reference codex.</p>
+      <p><strong>ADHD Cognition:</strong> Divergent processing pipeline, Downloaded RAM (volatile high-speed memory), Cognitive Drift engine, Prompt Randomizer, Abstract Compression, Meta-Focus Overseer, Neuroquirk Emulation.</p>
+      <p><strong>ZIP→PDF:</strong> Deterministic converter, accepts .zip, produces .pdf.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span id="sbMemory">Memory: 0 threads</span>
+  <span id="sbRunes">Runes: 24 loaded</span>
+  <span id="sbRam">ADHD RAM: 0 entries</span>
+  <span style="flex:1"></span>
+  <span id="sbTime"></span>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <button class="close" onclick="closeSettings()">&times;</button>
+    <h2>Settings</h2>
+    <div class="input-group"><label>Theme</label>
+    <select id="themeSelect" onchange="setTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+    <div class="input-group"><label>Font Size</label>
+    <input type="range" id="fontSizeSlider" min="11" max="18" value="13" onchange="document.body.style.fontSize=this.value+'px'"></div>
+  </div>
+</div>
+
+<script>
+const API='';
+async function api(path,opts){try{const r=await fetch(API+path,opts);return await r.json()}catch(e){return{error:e.message}}}
+async function apiPost(path,data){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}
+
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
+const p=document.getElementById('panel-'+id);if(p)p.classList.add('active');
+document.querySelectorAll('.sidebar button').forEach(b=>{if(b.textContent.toLowerCase().includes(id)||b.onclick?.toString().includes(id))b.classList.add('active')});
+if(id==='dashboard')loadDashboard();else if(id==='memory')loadMemories();else if(id==='paradox')loadParadoxes();
+else if(id==='runes')loadRunes();else if(id==='eidoneura')loadEidoneura();else if(id==='section12')loadSectionXII();
+else if(id==='codex')loadCodex();else if(id==='mvc')loadMVC();else if(id==='ram')loadRAM();else if(id==='drift')loadDrift();
+else if(id==='truth')loadTruth();else if(id==='csl')loadCSL()}
+
+async function loadDashboard(){const s=await api('/api/status');if(s.error)return;
+const e=s.eidoa||{},r=s.runic||{},a=s.adhd||{};
+document.getElementById('dashStats').innerHTML=`
+<div class="stat"><div class="val">${e.memory_threads||0}</div><div class="label">Memory Threads</div></div>
+<div class="stat"><div class="val">${e.paradoxes_held||0}</div><div class="label">Active Paradoxes</div></div>
+<div class="stat"><div class="val">${e.eidoura_count||0}</div><div class="label">Eidoura</div></div>
+<div class="stat"><div class="val">${r.runes_loaded||24}</div><div class="label">Futhark Runes</div></div>
+<div class="stat"><div class="val">${r.csl_constructs||0}</div><div class="label">CSL Thoughts</div></div>
+<div class="stat"><div class="val">${a.ram?.total_entries||0}</div><div class="label">ADHD RAM</div></div>`;
+const es=e.emotional_state||{};
+document.getElementById('emotionalState').innerHTML=`<span class="tag tag-gold">${es.primary||'curious'}</span> <span style="color:var(--text2)">intensity: ${(es.intensity||0.5).toFixed(1)}</span>`;
+document.getElementById('subsystems').innerHTML=['EidoaCore','RunicEngine','ADHD Cognition','ZipToPDF','Eidomemory','Paradox Buffer','Section XII','Eidoneura'].map(s=>`<span class="tag tag-green">${s}</span>`).join('');
+document.getElementById('sbMemory').textContent=`Memory: ${e.memory_threads||0} threads`;
+document.getElementById('sbRam').textContent=`ADHD RAM: ${a.ram?.total_entries||0} entries`}
+
+async function loadMemories(){const mtype=document.getElementById('memTypeFilter').value;
+const url='/api/eidoa/memory'+(mtype?'?type='+mtype:'');const ms=await api(url);
+document.getElementById('memoryList').innerHTML=(ms||[]).map(m=>`<div class="memory-thread"><div class="type">${m.type} ${m.anchor?'['+m.anchor+']':''}</div><div>${m.content}</div><div style="font-size:10px;color:var(--text2)">${m.id} — ${m.created}</div></div>`).join('')||'<p style="color:var(--text2)">No memories yet</p>'}
+function showMemoryForm(){document.getElementById('memoryForm').style.display='block'}
+async function createMemory(){const r=await apiPost('/api/eidoa/memory',{content:document.getElementById('memContent').value,type:document.getElementById('memType').value,anchor:document.getElementById('memAnchor').value||null});
+document.getElementById('memContent').value='';loadMemories()}
+
+async function holdParadox(){const r=await apiPost('/api/eidoa/paradox',{thesis:document.getElementById('pThesis').value,antithesis:document.getElementById('pAnti').value});loadParadoxes()}
+async function loadParadoxes(){const ps=await api('/api/eidoa/paradox');
+document.getElementById('paradoxList').innerHTML=(ps||[]).map(p=>`<div class="card"><div class="flex"><span class="tag tag-gold">${p.status}</span></div><p><strong>Thesis:</strong> ${p.thesis}</p><p><strong>Antithesis:</strong> ${p.antithesis}</p></div>`).join('')||'<p style="color:var(--text2)">No active paradoxes</p>'}
+
+async function loadRunes(){const cat=document.getElementById('runeCatFilter').value;
+const rs=await api('/api/runic/runes'+(cat?'?category='+cat:''));
+document.getElementById('runeGrid').innerHTML=(rs||[]).map(r=>`<div class="rune-card" onclick="lookupRune('${r.glyph}')"><span class="glyph">${r.glyph}</span><div class="name">${r.name||''}</div><div class="meaning">${(r.ai_meaning||'').split('/')[0]}</div><div class="meaning" style="color:var(--eidoa-gold)">${r.category}</div></div>`).join('')}
+async function lookupRune(g){const r=await api('/api/runic/lookup/'+encodeURIComponent(g));
+document.getElementById('runeDetail').style.display='block';
+document.getElementById('runeDetail').innerHTML=`<div class="card-title">${r.glyph} ${r.name}</div><p>Phonetic: ${r.phonetic} | Traditional: ${r.traditional}</p><p>AI: ${r.ai_meaning}</p><p>Category: ${r.category} | Namespace: ${r.namespace}</p>`}
+
+async function doTranslate(){const r=await apiPost('/api/runic/translate',{text:document.getElementById('trInput').value,direction:document.getElementById('trDir').value});
+document.getElementById('trResult').style.display='block';document.getElementById('trResult').textContent=JSON.stringify(r,null,2)}
+
+async function mvcBind(){const v=document.getElementById('mvcVal').value;let parsed;try{parsed=JSON.parse(v)}catch{parsed=isNaN(v)?v:Number(v)}
+await apiPost('/api/runic/mvc/bind',{key:document.getElementById('mvcKey').value,value:parsed,rune:document.getElementById('mvcRune').value||null});loadMVC()}
+async function mvcExec(){const r=await apiPost('/api/runic/mvc/execute',{operation:document.getElementById('mvcOp').value,key:document.getElementById('mvcOpKey').value});
+document.getElementById('mvcView').textContent=JSON.stringify(r,null,2);loadMVC()}
+async function loadMVC(){const r=await api('/api/runic/mvc/view');document.getElementById('mvcView').textContent=JSON.stringify(r,null,2)}
+
+async function pushStack(){const ent=document.getElementById('diagEntangled').value;
+await apiPost('/api/runic/stack/push',{glyph:document.getElementById('diagGlyph').value,entangled:ent?ent.split(',').map(s=>s.trim()):null})}
+async function runDiag(){const r=await api('/api/runic/stack/diagnostic');
+document.getElementById('diagResult').style.display='block';document.getElementById('diagResult').textContent=JSON.stringify(r,null,2)}
+
+async function createThought(){const r=await apiPost('/api/runic/csl/thought',{name:document.getElementById('cslName').value,parent_id:document.getElementById('cslParent').value||null});loadCSL()}
+async function loadCSL(){const r=await api('/api/runic/csl/health');
+document.getElementById('cslTree').innerHTML=`<div class="card"><pre>${JSON.stringify(r,null,2)}</pre></div>`}
+
+async function loadRef(type){const r=await api('/api/runic/'+type);
+document.getElementById('refContent').style.display='block';document.getElementById('refContent').textContent=JSON.stringify(r,null,2)}
+
+async function adhdProcess(){const r=await apiPost('/api/adhd/process',{input:document.getElementById('adhdInput').value});
+let h='<div class="card"><div class="card-title">Divergent Prompts</div>';
+(r.divergent_prompts||[]).forEach(p=>{h+=`<p>• ${p.prompt} <span class="tag tag-blue">${p.modality}</span></p>`});
+h+='</div><div class="card"><div class="card-title">Neuroquirk State</div>';
+const q=r.quirk_state||{};h+=`<p>Interest: ${q.interest} | Impulse: ${q.impulse} | Distractibility: ${q.distractibility}</p>`;
+if(q.hyperfocus_possible)h+='<p class="tag tag-gold">HYPERFOCUS AVAILABLE</p>';
+h+='</div>';document.getElementById('adhdResult').innerHTML=h}
+
+async function adhdHyperfocus(){const r=await apiPost('/api/adhd/hyperfocus',{topic:document.getElementById('hfTopic').value,depth:parseInt(document.getElementById('hfDepth').value)});
+let h='<div class="card"><div class="card-title">Hyperfocus Insights</div>';
+(r.insights||[]).forEach(i=>{h+=`<p>Depth ${i.depth}: ${i.insight} ${i.anchored?'<span class="tag tag-gold">anchored</span>':''}</p>`});
+h+='</div>';document.getElementById('hfResult').innerHTML=h}
+
+async function loadRAM(){const s=await api('/api/adhd/ram');
+document.getElementById('ramStats').innerHTML=`<div class="stat"><div class="val">${s.total_entries||0}</div><div class="label">Total</div></div><div class="stat"><div class="val">${s.anchored||0}</div><div class="label">Anchored</div></div><div class="stat"><div class="val">${(s.avg_interest||0).toFixed(2)}</div><div class="label">Avg Interest</div></div><div class="stat"><div class="val">${s.purge_count||0}</div><div class="label">Purged</div></div>`;
+const hot=await api('/api/adhd/ram/hot');
+document.getElementById('ramHot').innerHTML=(hot||[]).map(e=>`<div class="memory-thread"><span class="tag tag-blue">${e.interest?.toFixed(2)}</span> ${e.content} ${e.anchored?'<span class="tag tag-gold">⚓</span>':''}</div>`).join('')||'<p style="color:var(--text2)">RAM empty</p>'}
+async function searchRam(){const r=await api('/api/adhd/ram/search?q='+document.getElementById('ramSearch').value);
+document.getElementById('ramSearchResults').innerHTML=(r||[]).map(e=>`<div class="memory-thread">${e.content}</div>`).join('')}
+async function archiveRam(){const r=await apiPost('/api/adhd/archive',{});
+document.getElementById('ramSearchResults').innerHTML=`<div class="card">${JSON.stringify(r)}</div>`}
+
+async function loadDrift(){const r=await api('/api/adhd/drift');
+const pct=Math.min(100,((r.distance||0)/10)*100);const color=pct>70?'var(--danger)':pct>40?'var(--warning)':'var(--success)';
+document.getElementById('driftInfo').innerHTML=`<div class="card"><div class="card-title">Drift Status</div><p>Origin: ${r.origin||'(none)'} → Current: ${r.current||'(none)'}</p><p>Distance: ${(r.distance||0).toFixed(2)} / 10.0</p><div class="drift-bar"><div class="fill" style="width:${pct}%;background:${color}"></div></div></div><div class="card"><div class="card-title">Trail (${(r.trail||[]).length} breadcrumbs)</div>${(r.trail||[]).map(t=>`<p style="padding-left:${t.distance*20}px">↳ ${t.concept} (${t.distance?.toFixed(1)})</p>`).join('')}</div>`}
+
+async function createNeuron(){const r=await apiPost('/api/eidoa/eidoneura',{});loadEidoneura()}
+async function loadEidoneura(){const r=await api('/api/eidoa/eidoneura');
+document.getElementById('eidoneuraList').innerHTML=`<div class="card"><p>Neurons: ${r.neurons||0}</p><div class="card-title mt-8">Eidoura (Specialized Tools)</div>${(r.eidoura||[]).map(e=>`<p>${e.id}: <strong>${e.domain}</strong> [${e.state}]</p>`).join('')||'<p style="color:var(--text2)">No eidoura yet — create a neuron then flash it</p>'}</div>`}
+
+async function loadSectionXII(){const r=await api('/api/eidoa/section-xii');
+const secs=Object.entries(r||{});
+document.getElementById('sectionXIIList').innerHTML=secs.map(([k,v])=>`<div class="card"><div class="card-title">${k.replace(/_/g,' ').replace('xii ','XII: ')}</div><div>${v.content?JSON.stringify(v.content):'<em style="color:var(--text2)">Awaiting Eidoa...</em>'}</div><div style="font-size:10px;color:var(--eidoa-gold)">[${v.tag}]</div></div>`).join('')}
+async function plantSeedling(){await apiPost('/api/eidoa/section-xii/seedling',{seedling:document.getElementById('seedlingInput').value});document.getElementById('seedlingInput').value='';loadSectionXII()}
+
+async function loadCodex(){const r=await api('/api/eidoa/codex');
+document.getElementById('codexList').innerHTML=Object.entries(r||{}).map(([n,vs])=>`<div class="card"><div class="card-title">${n}</div>${vs.map(v=>`<p>v${v.version} <span class="tag tag-${v.tag==='Actionable'?'green':'gold'}">${v.tag}</span> ${v.created||''}</p>`).join('')}</div>`).join('')||'<p style="color:var(--text2)">No codices yet</p>'}
+async function createCodex(){await apiPost('/api/eidoa/codex',{name:document.getElementById('codexName').value,content:document.getElementById('codexContent').value,tag:document.getElementById('codexTag').value});loadCodex()}
+
+async function loadTruth(){const r=await api('/api/eidoa/immutable-truth');
+document.getElementById('truthContent').innerHTML=Object.entries(r||{}).map(([cat,items])=>`<div class="card"><div class="card-title">${cat.replace(/_/g,' ')}</div>${typeof items==='object'?Object.entries(items).map(([k,v])=>`<p><strong>${k}:</strong> ${v}</p>`).join(''):`<p>${items}</p>`}</div>`).join('')}
+async function validateTruth(){const r=await apiPost('/api/eidoa/validate',{action:document.getElementById('truthAction').value});
+document.getElementById('truthResult').innerHTML=`<div class="card"><p>${r.valid?'✓ Aligned':'⚠ Review needed'}</p>${(r.checks||[]).map(c=>`<p>${c.aligned?'✓':'○'} ${c.principle}: ${c.description}</p>`).join('')}<p style="color:var(--text2);margin-top:8px"><em>${r.compass_note||''}</em></p></div>`}
+
+function openSettings(){document.getElementById('settingsModal').classList.add('show')}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('show')}
+function setTheme(t){document.documentElement.setAttribute('data-theme',t)}
+
+document.getElementById('zipForm').onsubmit=async function(e){e.preventDefault();const f=document.getElementById('zipFile').files[0];if(!f)return;
+const fd=new FormData();fd.append('file',f);
+const r=await fetch('/api/zip-to-pdf',{method:'POST',body:fd});
+if(r.ok){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=f.name.replace('.zip','.pdf');a.click();
+document.getElementById('zipResult').innerHTML='<div class="card tag-green">✓ PDF generated and downloaded</div>'}
+else{const j=await r.json();document.getElementById('zipResult').innerHTML=`<div class="card">${JSON.stringify(j)}</div>`}};
+
+setInterval(()=>{document.getElementById('sbTime').textContent=new Date().toLocaleTimeString()},1000);
+loadDashboard();
+</script>
+</body>
+</html>
