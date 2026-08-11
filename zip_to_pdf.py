@@ -20,6 +20,20 @@ try:
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
+    # US Letter in points — the same value reportlab's `letter` carries.
+    #
+    # Without this the module raised NameError at IMPORT time, because the
+    # ConversionOptions dataclass below uses `letter` as a field default, and
+    # a dataclass default is evaluated when the class is defined rather than
+    # when a conversion is attempted. The guard inside convert_zip_to_pdf()
+    # was correct and never got the chance to run: `import eidoa_main` failed
+    # outright on any machine without reportlab.
+    #
+    # The failure shape, which is the one this project keeps meeting: nothing
+    # broke. It worked wherever reportlab happened to be installed, so the
+    # graceful-degradation path was never exercised, and a precondition
+    # quietly stopped holding.
+    letter = (612.0, 792.0)
 
 
 class ConversionStatus:
